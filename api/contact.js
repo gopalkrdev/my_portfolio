@@ -5,7 +5,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { name, email, phone, subject, message } = req.body || {};
+  const { name, email, phone = '', subject, message } = req.body || {};
 
   if (
     typeof name !== 'string' ||
@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     typeof subject !== 'string' ||
     typeof message !== 'string'
   ) {
-    return res.status(400).json({ error: 'All fields are required.' });
+    return res.status(400).json({ error: 'Invalid form payload.' });
   }
 
   const trimmed = {
@@ -33,16 +33,56 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Please provide a valid email address.' });
   }
 
-  const digits = trimmed.phone.replace(/\D/g, '');
-  if (digits.length < 10 || digits.length > 15) {
-    return res.status(400).json({ error: 'Please enter a valid 10–15 digit phone number.' });
+  if (trimmed.phone) {
+    const digits = trimmed.phone.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 15) {
+      return res.status(400).json({ error: 'Please enter a valid 10–15 digit phone number.' });
+    }
   }
 
   if (!trimmed.subject || !trimmed.message) {
     return res.status(400).json({ error: 'Subject and message cannot be empty.' });
   }
 
-  // 1. Resend API (recommended on Vercel)
+  // 1. Web3Forms API
+  const web3Key = process.env.WEB3FORMS_ACCESS_KEY;
+  if (web3Key) {
+    try {
+      const w = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'User-Agent': 'GopalKumarPortfolio/1.0',
+        },
+        body: JSON.stringify({
+          access_key: web3Key,
+          from_name: 'Gopal Kumar Portfolio',
+          name: trimmed.name,
+          email: trimmed.email,
+          phone: trimmed.phone || 'Not provided',
+          subject: `[Portfolio] ${trimmed.subject}`,
+          message: `Name: ${trimmed.name}\nEmail: ${trimmed.email}\nPhone: ${trimmed.phone || 'Not provided'}\n\n${trimmed.message}`,
+        }),
+      });
+      const wData = await w.json().catch(() => ({}));
+      if (w.ok && wData?.success) {
+        return res.status(201).json({
+          ok: true,
+          delivered: true,
+          provider: 'web3forms',
+          message: 'Your message has been delivered to Gopal Kumar’s email.',
+        });
+      }
+      return res.status(502).json({
+        error: wData?.message || 'Web3Forms rejected the request. Please verify WEB3FORMS_ACCESS_KEY.',
+      });
+    } catch {
+      return res.status(502).json({ error: 'Failed to reach Web3Forms service.' });
+    }
+  }
+
+  // 2. Resend API
   const resendKey = process.env.RESEND_API_KEY;
   if (resendKey) {
     try {
@@ -57,7 +97,7 @@ export default async function handler(req, res) {
           to: [TARGET_EMAIL],
           reply_to: trimmed.email,
           subject: `[Portfolio] ${trimmed.subject}`,
-          text: `Name: ${trimmed.name}\nEmail: ${trimmed.email}\nPhone: ${trimmed.phone}\n\nMessage:\n${trimmed.message}`,
+          text: `Name: ${trimmed.name}\nEmail: ${trimmed.email}\nPhone: ${trimmed.phone || 'Not provided'}\n\nMessage:\n${trimmed.message}`,
         }),
       });
       if (r.ok) {
@@ -70,35 +110,6 @@ export default async function handler(req, res) {
       }
     } catch {
       return res.status(502).json({ error: 'Failed to deliver via Resend.' });
-    }
-  }
-
-  // 2. Web3Forms API
-  const web3Key = process.env.WEB3FORMS_ACCESS_KEY;
-  if (web3Key) {
-    try {
-      const w = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: web3Key,
-          name: trimmed.name,
-          email: trimmed.email,
-          phone: trimmed.phone,
-          subject: `[Portfolio] ${trimmed.subject}`,
-          message: `Phone: ${trimmed.phone}\n\n${trimmed.message}`,
-        }),
-      });
-      if (w.ok) {
-        return res.status(201).json({
-          ok: true,
-          delivered: true,
-          provider: 'web3forms',
-          message: 'Your message has been delivered to Gopal Kumar’s email.',
-        });
-      }
-    } catch {
-      return res.status(502).json({ error: 'Failed to deliver via Web3Forms.' });
     }
   }
 
@@ -124,7 +135,6 @@ export default async function handler(req, res) {
     }
   }
 
-  // No email provider env var configured yet -> be honest so client can trigger mailto / WhatsApp
   return res.status(200).json({
     ok: true,
     delivered: false,

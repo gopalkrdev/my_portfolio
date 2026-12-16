@@ -2,14 +2,12 @@ import { useState } from 'react';
 import {
   Mail,
   MapPin,
-  Phone,
   Copy,
   Check,
   Send,
   AlertCircle,
   Code2,
   Globe,
-  MessageCircle,
 } from 'lucide-react';
 import { PORTFOLIO_DATA } from '../data/portfolioData';
 
@@ -30,11 +28,6 @@ export function Contact() {
     navigator.clipboard.writeText(profile.email);
     setCopied(true);
     setTimeout(() => setCopied(false), 2200);
-  };
-
-  const buildWhatsAppLink = () => {
-    const text = `Hi Gopal, I am ${name || 'a visitor'} (${email || 'N/A'}, ${phone || 'N/A'}).\nSubject: ${subject || 'Inquiry'}\n\n${message}`;
-    return `${profile.whatsappUrl}?text=${encodeURIComponent(text)}`;
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -59,11 +52,13 @@ export function Contact() {
       return;
     }
 
-    const phoneDigits = cleanPhone.replace(/\D/g, '');
-    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-      setStatus('error');
-      setErrorMsg('Please enter a valid 10–15 digit phone number.');
-      return;
+    if (cleanPhone) {
+      const phoneDigits = cleanPhone.replace(/\D/g, '');
+      if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+        setStatus('error');
+        setErrorMsg('Please enter a valid 10–15 digit phone number.');
+        return;
+      }
     }
 
     if (!cleanSubject || !cleanMessage) {
@@ -107,7 +102,9 @@ export function Contact() {
       // Backend unreachable; fall through to mailto fallback
     }
 
-    const mailtoBody = `Name: ${cleanName}\nEmail: ${cleanEmail}\nPhone: ${cleanPhone}\n\n${cleanMessage}`;
+    const mailtoBody = `Name: ${cleanName}\nEmail: ${cleanEmail}${
+      cleanPhone ? `\nPhone: ${cleanPhone}` : ''
+    }\n\n${cleanMessage}`;
     const mailtoUrl = `mailto:${encodeURIComponent(profile.email)}?subject=${encodeURIComponent(
       cleanSubject
     )}&body=${encodeURIComponent(mailtoBody)}`;
@@ -133,7 +130,7 @@ export function Contact() {
             alignItems: 'start',
           }}
         >
-          {/* Left Info */}
+          {/* Left Info (No personal phone number displayed) */}
           <div>
             <span
               className="font-mono"
@@ -154,24 +151,13 @@ export function Contact() {
             </h2>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '1.65rem', fontSize: '0.96rem' }}>
               I&apos;m always interested in connecting with recruiters, engineering managers, and
-              collaborators. Reach out directly via email, phone, or WhatsApp.
+              collaborators. Send a query using the form or reach out directly via email.
             </p>
 
             <div style={{ display: 'grid', gap: '0.85rem', marginBottom: '1.6rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-secondary)' }}>
                 <MapPin size={17} color="#3b82f6" />
                 <span style={{ fontSize: '0.92rem' }}>{profile.location}</span>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                <Phone size={17} color="#14b8a6" />
-                <a
-                  href={`tel:${profile.phone.replace(/\s+/g, '')}`}
-                  className="font-mono"
-                  style={{ fontSize: '0.9rem', color: 'var(--text-primary)', textDecoration: 'none' }}
-                >
-                  {profile.phone}
-                </a>
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -206,21 +192,6 @@ export function Contact() {
             </div>
 
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-              <a
-                href={profile.whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-ghost"
-                style={{
-                  padding: '0.65rem 1.1rem',
-                  fontSize: '0.86rem',
-                  borderColor: 'rgba(20, 184, 166, 0.38)',
-                  color: '#5eead4',
-                }}
-              >
-                <MessageCircle size={16} />
-                WhatsApp
-              </a>
               <a
                 href={profile.githubUrl}
                 target="_blank"
@@ -285,12 +256,11 @@ export function Contact() {
 
               <div>
                 <label htmlFor="contact-phone" style={labelStyle}>
-                  Phone Number *
+                  Phone Number (Optional)
                 </label>
                 <input
                   id="contact-phone"
                   type="tel"
-                  required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+91 98765 43210"
@@ -309,7 +279,7 @@ export function Contact() {
                 required
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                placeholder="Internship, interview, or collaboration"
+                placeholder="Internship, interview, or project query"
                 style={inputStyle}
               />
             </div>
@@ -324,7 +294,7 @@ export function Contact() {
                 required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Write your message..."
+                placeholder="Write your query or message..."
                 style={{ ...inputStyle, resize: 'vertical' }}
               />
             </div>
@@ -341,35 +311,16 @@ export function Contact() {
 
             {status === 'sent' && (
               <div style={{ fontSize: '0.85rem', color: '#5eead4', display: 'flex', gap: 6, alignItems: 'center' }}>
-                <Check size={15} /> Your message has been sent to Gopal Kumar.
+                <Check size={15} /> Thank you! Your message has been sent to Gopal Kumar.
               </div>
             )}
 
             {status === 'mailto' && (
-              <div
-                style={{
-                  fontSize: '0.82rem',
-                  color: '#93c5fd',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 6,
-                }}
-              >
-                <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start' }}>
-                  <AlertCircle size={15} style={{ flexShrink: 0, marginTop: 2 }} />
-                  <span>
-                    Opened your email app to send directly to <strong>{profile.email}</strong>. You can
-                    also message directly on WhatsApp:
-                  </span>
-                </div>
-                <a
-                  href={buildWhatsAppLink()}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ color: '#5eead4', fontWeight: 600, textDecoration: 'underline' }}
-                >
-                  Send this message via WhatsApp →
-                </a>
+              <div style={{ fontSize: '0.82rem', color: '#93c5fd', display: 'flex', gap: 6, alignItems: 'flex-start' }}>
+                <AlertCircle size={15} style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>
+                  Opened your email client to send directly to <strong>{profile.email}</strong>.
+                </span>
               </div>
             )}
 

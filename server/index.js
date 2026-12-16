@@ -103,7 +103,7 @@ app.post('/api/analytics/visit', async (_req, res) => {
 });
 
 app.post('/api/contact', async (req, res) => {
-  const { name, email, phone, subject, message } = req.body || {};
+  const { name, email, phone = '', subject, message } = req.body || {};
 
   if (
     typeof name !== 'string' ||
@@ -112,7 +112,7 @@ app.post('/api/contact', async (req, res) => {
     typeof subject !== 'string' ||
     typeof message !== 'string'
   ) {
-    return res.status(400).json({ error: 'All fields are required.' });
+    return res.status(400).json({ error: 'Invalid form payload.' });
   }
 
   const trimmed = {
@@ -131,9 +131,11 @@ app.post('/api/contact', async (req, res) => {
     return res.status(400).json({ error: 'Please provide a valid email address.' });
   }
 
-  const digits = trimmed.phone.replace(/\D/g, '');
-  if (digits.length < 10 || digits.length > 15) {
-    return res.status(400).json({ error: 'Please enter a valid 10–15 digit phone number.' });
+  if (trimmed.phone) {
+    const digits = trimmed.phone.replace(/\D/g, '');
+    if (digits.length < 10 || digits.length > 15) {
+      return res.status(400).json({ error: 'Please enter a valid 10–15 digit phone number.' });
+    }
   }
 
   const entry = {
