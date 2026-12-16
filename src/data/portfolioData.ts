@@ -60,6 +60,8 @@ export const PORTFOLIO_DATA = {
     avatar: '/avatar.jpg',
     resumeUrl: '/resume.pdf' as string | null,
     email: 'gopalkumar977156@gmail.com',
+    phone: '+91 7739726367',
+    whatsappUrl: 'https://wa.me/917739726367',
     githubUrl: 'https://github.com/gopalkrdev',
     linkedinUrl: 'https://www.linkedin.com/in/gopal-kumar01/',
     brandUrl: 'https://ntechgopalji.odoo.com',

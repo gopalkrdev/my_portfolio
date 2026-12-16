@@ -103,11 +103,12 @@ app.post('/api/analytics/visit', async (_req, res) => {
 });
 
 app.post('/api/contact', async (req, res) => {
-  const { name, email, subject, message } = req.body || {};
+  const { name, email, phone, subject, message } = req.body || {};
 
   if (
     typeof name !== 'string' ||
     typeof email !== 'string' ||
+    typeof phone !== 'string' ||
     typeof subject !== 'string' ||
     typeof message !== 'string'
   ) {
@@ -117,16 +118,22 @@ app.post('/api/contact', async (req, res) => {
   const trimmed = {
     name: name.trim(),
     email: email.trim(),
+    phone: phone.trim(),
     subject: subject.trim(),
     message: message.trim(),
   };
 
-  if (!trimmed.name || !trimmed.subject || !trimmed.message) {
+  if (trimmed.name.length < 2 || !trimmed.subject || !trimmed.message) {
     return res.status(400).json({ error: 'Name, subject, and message cannot be empty.' });
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed.email)) {
     return res.status(400).json({ error: 'Please provide a valid email address.' });
+  }
+
+  const digits = trimmed.phone.replace(/\D/g, '');
+  if (digits.length < 10 || digits.length > 15) {
+    return res.status(400).json({ error: 'Please enter a valid 10–15 digit phone number.' });
   }
 
   const entry = {
@@ -141,8 +148,9 @@ app.post('/api/contact', async (req, res) => {
 
   return res.status(201).json({
     ok: true,
+    delivered: true,
     id: entry.id,
-    message: 'Your message has been received and stored on the server.',
+    message: 'Your message has been saved to the local server.',
   });
 });
 

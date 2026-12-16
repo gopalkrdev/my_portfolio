@@ -1,13 +1,16 @@
+const TARGET_EMAIL = 'gopalkumar977156@gmail.com';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { name, email, subject, message } = req.body || {};
+  const { name, email, phone, subject, message } = req.body || {};
 
   if (
     typeof name !== 'string' ||
     typeof email !== 'string' ||
+    typeof phone !== 'string' ||
     typeof subject !== 'string' ||
     typeof message !== 'string'
   ) {
@@ -17,38 +20,115 @@ export default async function handler(req, res) {
   const trimmed = {
     name: name.trim(),
     email: email.trim(),
+    phone: phone.trim(),
     subject: subject.trim(),
     message: message.trim(),
   };
 
-  if (!trimmed.name || !trimmed.subject || !trimmed.message) {
-    return res.status(400).json({ error: 'Name, subject, and message cannot be empty.' });
+  if (trimmed.name.length < 2) {
+    return res.status(400).json({ error: 'Please enter a valid full name.' });
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed.email)) {
     return res.status(400).json({ error: 'Please provide a valid email address.' });
   }
 
-  // Optional: forward via Formspree or Resend if configured in Vercel Env Vars
+  const digits = trimmed.phone.replace(/\D/g, '');
+  if (digits.length < 10 || digits.length > 15) {
+    return res.status(400).json({ error: 'Please enter a valid 10–15 digit phone number.' });
+  }
+
+  if (!trimmed.subject || !trimmed.message) {
+    return res.status(400).json({ error: 'Subject and message cannot be empty.' });
+  }
+
+  // 1. Resend API (recommended on Vercel)
+  const resendKey = process.env.RESEND_API_KEY;
+  if (resendKey) {
+    try {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>',
+          to: [TARGET_EMAIL],
+          reply_to: trimmed.email,
+          subject: `[Portfolio] ${trimmed.subject}`,
+          text: `Name: ${trimmed.name}\nEmail: ${trimmed.email}\nPhone: ${trimmed.phone}\n\nMessage:\n${trimmed.message}`,
+        }),
+      });
+      if (r.ok) {
+        return res.status(201).json({
+          ok: true,
+          delivered: true,
+          provider: 'resend',
+          message: 'Your message has been delivered to Gopal Kumar’s email.',
+        });
+      }
+    } catch {
+      return res.status(502).json({ error: 'Failed to deliver via Resend.' });
+    }
+  }
+
+  // 2. Web3Forms API
+  const web3Key = process.env.WEB3FORMS_ACCESS_KEY;
+  if (web3Key) {
+    try {
+      const w = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: web3Key,
+          name: trimmed.name,
+          email: trimmed.email,
+          phone: trimmed.phone,
+          subject: `[Portfolio] ${trimmed.subject}`,
+          message: `Phone: ${trimmed.phone}\n\n${trimmed.message}`,
+        }),
+      });
+      if (w.ok) {
+        return res.status(201).json({
+          ok: true,
+          delivered: true,
+          provider: 'web3forms',
+          message: 'Your message has been delivered to Gopal Kumar’s email.',
+        });
+      }
+    } catch {
+      return res.status(502).json({ error: 'Failed to deliver via Web3Forms.' });
+    }
+  }
+
+  // 3. Formspree Endpoint
   const formspreeUrl = process.env.FORMSPREE_ENDPOINT;
   if (formspreeUrl) {
     try {
-      const fwd = await fetch(formspreeUrl, {
+      const f = await fetch(formspreeUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(trimmed),
       });
-      if (!fwd.ok) {
-        return res.status(502).json({ error: 'Upstream email forward failed.' });
+      if (f.ok) {
+        return res.status(201).json({
+          ok: true,
+          delivered: true,
+          provider: 'formspree',
+          message: 'Your message has been delivered to Gopal Kumar’s email.',
+        });
       }
     } catch {
-      return res.status(502).json({ error: 'Unable to reach email service.' });
+      return res.status(502).json({ error: 'Failed to deliver via Formspree.' });
     }
   }
 
-  return res.status(201).json({
+  // No email provider env var configured yet -> be honest so client can trigger mailto / WhatsApp
+  return res.status(200).json({
     ok: true,
-    id: `msg_${Date.now()}`,
-    message: 'Message validated and received.',
+    delivered: false,
+    reason: 'email_service_not_configured',
+    message: 'Validated. Email provider not configured on server; opening direct email fallback.',
   });
 }
