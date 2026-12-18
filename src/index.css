@@ -80,6 +80,9 @@ body {
 :root[data-theme='light'] .band-orbit {
   background: linear-gradient(180deg, #ffffff 0%, #fff7ed 100%);
 }
+:root[data-theme='light'] .band-models {
+  background: #fffbeb;
+}
 :root[data-theme='light'] .band-projects {
   background: #ffffff;
 }

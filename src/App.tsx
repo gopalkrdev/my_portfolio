@@ -7,6 +7,7 @@ import { Hero } from './components/Hero';
 import { About } from './components/About';
 import { Skills } from './components/Skills';
 import { TechOrbit3D } from './components/TechOrbit3D';
+import { Models3DLab } from './components/Models3DLab';
 import { FeaturedProjects } from './components/FeaturedProjects';
 import { ExperienceTimeline } from './components/ExperienceTimeline';
 import { Journey } from './components/Journey';
@@ -140,6 +141,10 @@ export function App() {
           <div className="section-divider" />
           <div className="band-orbit">
             <TechOrbit3D theme={theme} />
+          </div>
+          <div className="section-divider" />
+          <div className="band-models">
+            <Models3DLab theme={theme} />
           </div>
           <div className="section-divider" />
           <div className="band-projects">
