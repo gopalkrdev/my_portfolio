@@ -8,7 +8,7 @@ const QUICK_LINKS = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export function Footer() {
+export function Footer({ onOpenAdmin }: { onOpenAdmin: () => void }) {
   const { profile } = PORTFOLIO_DATA;
   const year = new Date().getFullYear();
 
@@ -71,6 +71,21 @@ export function Footer() {
           >
             LinkedIn
           </a>
+          <button
+            type="button"
+            onClick={onOpenAdmin}
+            style={{
+              background: 'transparent',
+              border: '1px solid rgba(255,255,255,0.12)',
+              borderRadius: '6px',
+              padding: '3px 8px',
+              color: 'var(--text-muted)',
+              fontSize: '0.76rem',
+              cursor: 'pointer',
+            }}
+          >
+            Admin
+          </button>
           <span>© {year}</span>
         </div>
       </div>

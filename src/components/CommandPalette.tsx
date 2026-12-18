@@ -20,6 +20,7 @@ interface CommandPaletteProps {
   onOpenAI: () => void;
   onToggleVoiceIntro: () => void;
   onOpenRecruiterBrief: () => void;
+  onOpenAdmin: () => void;
 }
 
 interface CommandItem {
@@ -38,12 +39,24 @@ export function CommandPalette({
   onOpenAI,
   onToggleVoiceIntro,
   onOpenRecruiterBrief,
+  onOpenAdmin,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const items = useMemo<CommandItem[]>(() => {
     const actions: CommandItem[] = [
+      {
+        id: 'act-admin',
+        label: 'Open Portfolio Admin Studio',
+        hint: 'Add projects, publish articles & view inbox',
+        group: 'Actions',
+        icon: Briefcase,
+        run: () => {
+          onClose();
+          onOpenAdmin();
+        },
+      },
       {
         id: 'act-brief',
         label: 'Open 30-Second Recruiter Brief',
@@ -117,7 +130,7 @@ export function CommandPalette({
     }
 
     return [...actions, ...nav, ...proj];
-  }, [onClose, onOpenAI, onSelectProject, onToggleVoiceIntro, onOpenRecruiterBrief]);
+  }, [onClose, onOpenAI, onSelectProject, onToggleVoiceIntro, onOpenRecruiterBrief, onOpenAdmin]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

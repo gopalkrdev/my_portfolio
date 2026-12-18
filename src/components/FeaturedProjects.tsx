@@ -16,10 +16,15 @@ const FILTERS: FilterTab[] = [
 interface FeaturedProjectsProps {
   selectedProject: ProjectCaseStudy | null;
   onSelectProject: (project: ProjectCaseStudy | null) => void;
+  dynamicProjects?: ProjectCaseStudy[];
 }
 
-export function FeaturedProjects({ selectedProject, onSelectProject }: FeaturedProjectsProps) {
-  const { projects } = PORTFOLIO_DATA;
+export function FeaturedProjects({
+  selectedProject,
+  onSelectProject,
+  dynamicProjects = [],
+}: FeaturedProjectsProps) {
+  const projects = [...dynamicProjects, ...PORTFOLIO_DATA.projects];
   const [activeFilter, setActiveFilter] = useState<FilterTab>('All Projects');
 
   const visibleProjects =

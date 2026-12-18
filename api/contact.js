@@ -1,3 +1,5 @@
+import { hasSupabase, supabaseFetch } from './_lib/supabase.js';
+
 const TARGET_EMAIL = 'gopalkumar977156@gmail.com';
 
 export default async function handler(req, res) {
@@ -42,6 +44,25 @@ export default async function handler(req, res) {
 
   if (!trimmed.subject || !trimmed.message) {
     return res.status(400).json({ error: 'Subject and message cannot be empty.' });
+  }
+
+  // Persist to Supabase if configured
+  if (hasSupabase()) {
+    try {
+      await supabaseFetch('contact_messages', {
+        method: 'POST',
+        body: {
+          id: `msg_${Date.now()}`,
+          name: trimmed.name,
+          email: trimmed.email,
+          phone: trimmed.phone || null,
+          subject: trimmed.subject,
+          message: trimmed.message,
+        },
+      });
+    } catch {
+      // Non-blocking: continue to email delivery
+    }
   }
 
   // 1. Web3Forms API

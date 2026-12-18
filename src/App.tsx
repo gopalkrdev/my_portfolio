@@ -10,12 +10,15 @@ import { FeaturedProjects } from './components/FeaturedProjects';
 import { ExperienceTimeline } from './components/ExperienceTimeline';
 import { Journey } from './components/Journey';
 import { Education } from './components/Education';
+import { ArticlesSection, type ArticleItem } from './components/ArticlesSection';
+import { CommunityWall, type GuestbookEntry } from './components/CommunityWall';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { BackToTop } from './components/BackToTop';
 import { CommandPalette } from './components/CommandPalette';
 import { AIAssistant } from './components/AIAssistant';
 import { RecruiterSnapshot } from './components/RecruiterSnapshot';
+import { AdminDashboard } from './components/AdminDashboard';
 import { useVoiceAssistant } from './hooks/useVoiceAssistant';
 
 export function App() {
@@ -23,7 +26,34 @@ export function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectCaseStudy | null>(null);
+
+  const [dynamicProjects, setDynamicProjects] = useState<ProjectCaseStudy[]>([]);
+  const [dynamicArticles, setDynamicArticles] = useState<ArticleItem[]>([]);
+  const [guestbookEntries, setGuestbookEntries] = useState<GuestbookEntry[]>([]);
+  const [cloudConnected, setCloudConnected] = useState(false);
+
+  const fetchDynamicContent = useCallback(async () => {
+    try {
+      const [projRes, artRes, gbRes] = await Promise.all([
+        fetch('/api/projects').then((r) => r.json()).catch(() => ({})),
+        fetch('/api/articles').then((r) => r.json()).catch(() => ({})),
+        fetch('/api/guestbook').then((r) => r.json()).catch(() => ({})),
+      ]);
+      if (Array.isArray(projRes?.projects)) setDynamicProjects(projRes.projects);
+      if (Array.isArray(artRes?.articles)) setDynamicArticles(artRes.articles);
+      if (Array.isArray(gbRes?.entries)) setGuestbookEntries(gbRes.entries);
+      setCloudConnected(Boolean(projRes?.cloud || artRes?.cloud || gbRes?.cloud));
+    } catch {
+      // Ignore offline/local errors
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDynamicContent();
+    fetch('/api/analytics/visit', { method: 'POST' }).catch(() => undefined);
+  }, [fetchDynamicContent]);
 
   const {
     speechSupported,
@@ -41,13 +71,9 @@ export function App() {
       stopSpeaking();
       return;
     }
-    const introScript = `Hi, I am ${profile.name}, a Second-Year B.Tech Computer Science student at MIMIT Malout, Punjab. I build full-stack web applications, explore cybersecurity through projects like CyberKavach and Zero Trace, and actively participate in hackathons. Feel free to explore my projects or ask my AI assistant anything.`;
+    const introScript = `Hi, I am ${profile.name}, a Second-Year B.Tech Computer Science student at MIMIT Malout, Punjab. I build full-stack web applications, explore cybersecurity through projects like PassiveShield and CyberKavach, and actively participate in hackathons. Feel free to explore my projects or ask my AI assistant anything.`;
     speak(introScript);
   }, [isSpeaking, stopSpeaking, speak, profile.name]);
-
-  useEffect(() => {
-    fetch('/api/analytics/visit', { method: 'POST' }).catch(() => undefined);
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -86,6 +112,7 @@ export function App() {
           <FeaturedProjects
             selectedProject={selectedProject}
             onSelectProject={setSelectedProject}
+            dynamicProjects={dynamicProjects}
           />
           <div className="section-divider" />
           <ExperienceTimeline />
@@ -93,10 +120,18 @@ export function App() {
           <Journey />
           <Education />
           <div className="section-divider" />
+          <ArticlesSection dynamicArticles={dynamicArticles} />
+          <div className="section-divider" />
+          <CommunityWall
+            entries={guestbookEntries}
+            cloudConnected={cloudConnected}
+            onAddEntry={(entry) => setGuestbookEntries((prev) => [entry, ...prev])}
+          />
+          <div className="section-divider" />
           <Contact />
         </main>
 
-        <Footer />
+        <Footer onOpenAdmin={() => setAdminOpen(true)} />
         <BackToTop />
 
         <CommandPalette
@@ -106,12 +141,21 @@ export function App() {
           onOpenAI={() => setAiOpen(true)}
           onToggleVoiceIntro={toggleVoiceIntro}
           onOpenRecruiterBrief={() => setBriefOpen(true)}
+          onOpenAdmin={() => setAdminOpen(true)}
         />
 
         <RecruiterSnapshot
           open={briefOpen}
           onClose={() => setBriefOpen(false)}
           onOpenProject={setSelectedProject}
+        />
+
+        <AdminDashboard
+          open={adminOpen}
+          onClose={() => setAdminOpen(false)}
+          dynamicProjects={dynamicProjects}
+          dynamicArticles={dynamicArticles}
+          onRefreshData={fetchDynamicContent}
         />
 
         <AIAssistant
