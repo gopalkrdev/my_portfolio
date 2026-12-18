@@ -10,6 +10,9 @@ import {
   Compass,
   Briefcase,
   Terminal,
+  FileText,
+  Cpu,
+  Award,
   X,
 } from 'lucide-react';
 import { PORTFOLIO_DATA, type ProjectCaseStudy } from '../data/portfolioData';
@@ -23,13 +26,14 @@ interface CommandPaletteProps {
   onOpenRecruiterBrief: () => void;
   onOpenAdmin: () => void;
   onOpenTerminal: () => void;
+  onOpenResume: () => void;
 }
 
 interface CommandItem {
   id: string;
   label: string;
   hint: string;
-  group: 'Actions' | 'Navigation' | 'Projects';
+  group: 'Actions' | 'Navigation' | 'Projects' | 'Skills & Experience';
   icon: typeof Compass;
   run: () => void;
 }
@@ -43,12 +47,24 @@ export function CommandPalette({
   onOpenRecruiterBrief,
   onOpenAdmin,
   onOpenTerminal,
+  onOpenResume,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const items = useMemo<CommandItem[]>(() => {
     const actions: CommandItem[] = [
+      {
+        id: 'act-resume',
+        label: 'Preview & Download Resume (PDF)',
+        hint: 'Gopal-Kumar-Resume.pdf',
+        group: 'Actions',
+        icon: FileText,
+        run: () => {
+          onClose();
+          onOpenResume();
+        },
+      },
       {
         id: 'act-terminal',
         label: 'Open Developer Terminal (CLI)',
@@ -138,13 +154,41 @@ export function CommandPalette({
       },
     }));
 
+    const skillsAndExp: CommandItem[] = [
+      ...PORTFOLIO_DATA.skillCategories.map((c) => ({
+        id: `skill-${c.id}`,
+        label: `Skill: ${c.title}`,
+        hint: c.items.join(', '),
+        group: 'Skills & Experience' as const,
+        icon: Cpu,
+        run: () => jump('#skills'),
+      })),
+      ...PORTFOLIO_DATA.achievements.map((a, idx) => ({
+        id: `ach-${idx}`,
+        label: a.event,
+        hint: `${a.role} • ${a.year}`,
+        group: 'Skills & Experience' as const,
+        icon: Award,
+        run: () => jump('#achievements'),
+      })),
+    ];
+
     function jump(hash: string) {
       onClose();
       document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' });
     }
 
-    return [...actions, ...nav, ...proj];
-  }, [onClose, onOpenAI, onSelectProject, onToggleVoiceIntro, onOpenRecruiterBrief, onOpenAdmin, onOpenTerminal]);
+    return [...actions, ...nav, ...proj, ...skillsAndExp];
+  }, [
+    onClose,
+    onOpenAI,
+    onSelectProject,
+    onToggleVoiceIntro,
+    onOpenRecruiterBrief,
+    onOpenAdmin,
+    onOpenTerminal,
+    onOpenResume,
+  ]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

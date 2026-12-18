@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { GitCompare } from 'lucide-react';
 import { PORTFOLIO_DATA, type ProjectCaseStudy, type ProjectCategory } from '../data/portfolioData';
 import { ProjectCard } from './ProjectCard';
 import { ProjectDetails } from './ProjectDetails';
+import { ProjectCompareModal } from './ProjectCompareModal';
 
 type FilterTab = 'All Projects' | ProjectCategory;
 
@@ -26,6 +28,7 @@ export function FeaturedProjects({
 }: FeaturedProjectsProps) {
   const projects = [...dynamicProjects, ...PORTFOLIO_DATA.projects];
   const [activeFilter, setActiveFilter] = useState<FilterTab>('All Projects');
+  const [compareOpen, setCompareOpen] = useState(false);
 
   const visibleProjects =
     activeFilter === 'All Projects'
@@ -63,34 +66,52 @@ export function FeaturedProjects({
         </p>
       </motion.div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '2rem' }}>
-        {FILTERS.map((tab) => {
-          const active = activeFilter === tab;
-          return (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveFilter(tab)}
-              style={{
-                padding: '0.5rem 1rem',
-                borderRadius: '10px',
-                fontSize: '0.84rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                border: active
-                  ? '1px solid rgba(59, 130, 246, 0.65)'
-                  : '1px solid rgba(255, 255, 255, 0.1)',
-                background: active
-                  ? 'rgba(59, 130, 246, 0.16)'
-                  : 'rgba(255, 255, 255, 0.03)',
-                color: active ? '#93c5fd' : 'var(--text-muted)',
-                transition: 'all 0.2s ease',
-              }}
-            >
-              {tab}
-            </button>
-          );
-        })}
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '0.75rem',
+          marginBottom: '2rem',
+        }}
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+          {FILTERS.map((tab) => {
+            const active = activeFilter === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveFilter(tab)}
+                style={{
+                  padding: '0.5rem 1rem',
+                  borderRadius: '10px',
+                  fontSize: '0.84rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  border: active
+                    ? '1px solid var(--border-accent)'
+                    : '1px solid var(--border-glass)',
+                  background: active ? 'rgba(59, 130, 246, 0.16)' : 'transparent',
+                  color: active ? 'var(--accent-blue)' : 'var(--text-muted)',
+                  transition: 'all 0.2s ease',
+                }}
+              >
+                {tab}
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setCompareOpen(true)}
+          className="btn-ghost"
+          style={{ padding: '0.48rem 0.95rem', fontSize: '0.82rem' }}
+        >
+          <GitCompare size={15} /> Compare Projects
+        </button>
       </div>
 
       <div
@@ -114,6 +135,11 @@ export function FeaturedProjects({
       </div>
 
       <ProjectDetails project={selectedProject} onClose={() => onSelectProject(null)} />
+      <ProjectCompareModal
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        projects={projects}
+      />
     </section>
   );
 }

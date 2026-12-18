@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Clock, ArrowUpRight, X } from 'lucide-react';
+import { BookOpen, Clock, ArrowUpRight, X, Search, Share2, Check } from 'lucide-react';
 
 export interface ArticleItem {
   id: string;
@@ -55,7 +55,29 @@ interface ArticlesSectionProps {
 
 export function ArticlesSection({ dynamicArticles }: ArticlesSectionProps) {
   const [activeArticle, setActiveArticle] = useState<ArticleItem | null>(null);
-  const allArticles = [...dynamicArticles, ...DEFAULT_ARTICLES];
+  const [search, setSearch] = useState('');
+  const [selectedCat, setSelectedCat] = useState('All');
+  const [copiedShare, setCopiedShare] = useState(false);
+
+  const allArticles = useMemo(() => [...dynamicArticles, ...DEFAULT_ARTICLES], [dynamicArticles]);
+
+  const categories = useMemo(
+    () => ['All', ...Array.from(new Set(allArticles.map((a) => a.category)))],
+    [allArticles]
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return allArticles.filter((a) => {
+      const catMatch = selectedCat === 'All' || a.category === selectedCat;
+      const qMatch =
+        !q ||
+        a.title.toLowerCase().includes(q) ||
+        a.summary.toLowerCase().includes(q) ||
+        a.tags.some((t) => t.toLowerCase().includes(q));
+      return catMatch && qMatch;
+    });
+  }, [allArticles, search, selectedCat]);
 
   return (
     <section id="articles" className="section-container" style={{ padding: '5.5rem 1.5rem' }}>
@@ -64,13 +86,13 @@ export function ArticlesSection({ dynamicArticles }: ArticlesSectionProps) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.55 }}
-        style={{ marginBottom: '2.25rem' }}
+        style={{ marginBottom: '1.75rem' }}
       >
         <span
           className="font-mono"
           style={{ fontSize: '0.76rem', color: 'var(--accent-cyan)', letterSpacing: '0.09em' }}
         >
-          ENGINEERING NOTES &amp; BLOG
+          THOUGHTS, BUILDS &amp; DISCOVERIES
         </span>
         <h2
           className="font-display"
@@ -87,12 +109,71 @@ export function ArticlesSection({ dynamicArticles }: ArticlesSectionProps) {
 
       <div
         style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          gap: '0.85rem',
+          marginBottom: '1.75rem',
+          alignItems: 'center',
+        }}
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+          {categories.map((cat) => {
+            const active = selectedCat === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCat(cat)}
+                style={{
+                  padding: '0.42rem 0.9rem',
+                  borderRadius: '9px',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  border: active ? '1px solid var(--border-accent)' : '1px solid var(--border-glass)',
+                  background: active ? 'rgba(59, 130, 246, 0.14)' : 'transparent',
+                  color: active ? 'var(--accent-blue)' : 'var(--text-muted)',
+                }}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ position: 'relative', minWidth: 230 }}>
+          <Search
+            size={14}
+            color="var(--text-muted)"
+            style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }}
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search articles..."
+            style={{
+              width: '100%',
+              padding: '0.48rem 0.85rem 0.48rem 2rem',
+              borderRadius: '10px',
+              border: '1px solid var(--border-glass)',
+              background: 'rgba(148, 163, 184, 0.08)',
+              color: 'var(--text-primary)',
+              fontSize: '0.84rem',
+            }}
+          />
+        </div>
+      </div>
+
+      <div
+        style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
           gap: '1.25rem',
         }}
       >
-        {allArticles.map((art, idx) => (
+        {filtered.map((art, idx) => (
           <motion.article
             key={art.id}
             initial={{ opacity: 0, y: 16 }}
@@ -255,23 +336,39 @@ export function ArticlesSection({ dynamicArticles }: ArticlesSectionProps) {
                 ))}
               </div>
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '1.5rem' }}>
-                {activeArticle.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="font-mono"
-                    style={{
-                      fontSize: '0.74rem',
-                      padding: '4px 10px',
-                      borderRadius: '8px',
-                      background: 'rgba(255,255,255,0.05)',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      color: 'var(--text-muted)',
-                    }}
-                  >
-                    {tag}
-                  </span>
-                ))}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '1.5rem', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {activeArticle.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="font-mono"
+                      style={{
+                        fontSize: '0.74rem',
+                        padding: '4px 10px',
+                        borderRadius: '8px',
+                        background: 'rgba(255,255,255,0.05)',
+                        border: '1px solid var(--border-glass)',
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(window.location.href);
+                    setCopiedShare(true);
+                    setTimeout(() => setCopiedShare(false), 2000);
+                  }}
+                  className="btn-ghost"
+                  style={{ padding: '0.42rem 0.85rem', fontSize: '0.78rem' }}
+                >
+                  {copiedShare ? <Check size={13} /> : <Share2 size={13} />}
+                  {copiedShare ? 'Link Copied' : 'Share'}
+                </button>
               </div>
             </motion.div>
           </motion.div>

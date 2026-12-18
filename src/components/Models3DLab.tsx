@@ -1,9 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { motion } from 'framer-motion';
-import { Shield, Satellite, Box, RotateCw, Eye } from 'lucide-react';
+import {
+  Shield,
+  Satellite,
+  Box,
+  Server,
+  RotateCw,
+  Eye,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
+  Maximize2,
+  Minimize2,
+} from 'lucide-react';
 
-type ModelType = 'shield' | 'satellite' | 'neural';
+type ModelType = 'shield' | 'neural' | 'infra' | 'satellite';
+
+interface HotspotInfo {
+  id: string;
+  label: string;
+  detail: string;
+}
 
 const MODEL_META: Record<
   ModelType,
@@ -13,44 +31,99 @@ const MODEL_META: Record<
     title: string;
     project: string;
     description: string;
+    hotspots: HotspotInfo[];
   }
 > = {
   shield: {
-    label: 'Cyber Shield',
+    label: 'Cyber Defense',
     icon: Shield,
-    title: '3D Cyber Defense Shield Model',
+    title: 'Cyber Defense Shield Model',
     project: 'Inspired by PassiveShield & CyberKavach',
     description:
-      'Multi-layered 3D geodesic defense core with counter-rotating orbital rings and active threat-detection nodes.',
+      'Multi-layered 3D geodesic defense core with counter-rotating orbital rings and perimeter security nodes.',
+    hotspots: [
+      { id: 'core', label: 'Geodesic Core', detail: 'Central rule + anomaly scoring engine.' },
+      { id: 'ring', label: 'Security Rings', detail: 'Dual counter-rotating perimeter inspection layers.' },
+      { id: 'shell', label: 'Wireframe Mesh', detail: 'Outer packet filtering & rate-limit boundary.' },
+    ],
+  },
+  neural: {
+    label: 'AI Neural Net',
+    icon: Box,
+    title: 'Artificial Intelligence Neural Lattice',
+    project: 'Inspired by Isolation Forest & AI Pipelines',
+    description:
+      '3×3×3 interconnected 3D synaptic node lattice representing multi-dimensional feature extraction and anomaly scoring.',
+    hotspots: [
+      { id: 'nodes', label: 'Feature Nodes', detail: '27 spatial nodes representing input & hidden layers.' },
+      { id: 'frame', label: 'Latent Bounds', detail: 'Decision boundary enclosing normal traffic clusters.' },
+      { id: 'pulse', label: 'Signal Flow', detail: 'Continuous 3D rotation illustrating live inference.' },
+    ],
+  },
+  infra: {
+    label: 'Digital Infra',
+    icon: Server,
+    title: 'Digital Infrastructure & Server Topology',
+    project: 'Inspired by Next.js + Node API + Docker PostgreSQL',
+    description:
+      '3D server rack cluster connected via network links with animated data packets flowing between services.',
+    hotspots: [
+      { id: 'racks', label: 'Server Racks', detail: 'Containerized web, API, and database service nodes.' },
+      { id: 'links', label: 'Network Bus', detail: 'High-speed REST & WebSocket communication channels.' },
+      { id: 'packets', label: 'Data Packets', detail: 'Animated payloads traversing client-to-DB pipelines.' },
+    ],
   },
   satellite: {
     label: 'SAR Satellite',
     icon: Satellite,
-    title: '3D Orbital Radar Satellite Model',
+    title: 'Orbital Radar Satellite (SAR)',
     project: 'Inspired by SARvatra (NASA Space Apps 2026)',
     description:
       'Procedural 3D satellite featuring dual solar array wings, central payload bus, parabolic SAR dish, and scan cone.',
-  },
-  neural: {
-    label: 'Neural Cube',
-    icon: Box,
-    title: '3D Neural Lattice Matrix Model',
-    project: 'Inspired by AI/ML & Isolation Forest Pipelines',
-    description:
-      '3×3×3 interconnected 3D synaptic node lattice with dynamic bounding frame and real-time pulse rotation.',
+    hotspots: [
+      { id: 'bus', label: 'Payload Bus', detail: 'Houses telemetry & onboard radar signal processors.' },
+      { id: 'wings', label: 'Solar Arrays', detail: 'Dual photovoltaic wings powering orbital operations.' },
+      { id: 'dish', label: 'SAR Scan Cone', detail: 'Cloud-penetrating radar beam for flood mapping.' },
+    ],
   },
 };
 
 export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
+  const stageWrapperRef = useRef<HTMLDivElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
-  const [activeModel, setActiveModel] = useState<ModelType>('satellite');
+  const [activeModel, setActiveModel] = useState<ModelType>('shield');
+  const [activeHotspot, setActiveHotspot] = useState<string>(MODEL_META.shield.hotspots[0].id);
   const [wireframe, setWireframe] = useState(false);
   const [autoSpin, setAutoSpin] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const autoSpinRef = useRef(autoSpin);
+  const targetZoomRef = useRef(6.2);
+  const resetTriggerRef = useRef(0);
+
   useEffect(() => {
     autoSpinRef.current = autoSpin;
   }, [autoSpin]);
+
+  useEffect(() => {
+    setActiveHotspot(MODEL_META[activeModel].hotspots[0].id);
+  }, [activeModel]);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    const el = stageWrapperRef.current;
+    if (!el) return;
+    if (!document.fullscreenElement) {
+      await el.requestFullscreen().catch(() => undefined);
+    } else {
+      await document.exitFullscreen().catch(() => undefined);
+    }
+  };
 
   useEffect(() => {
     const container = mountRef.current;
@@ -61,7 +134,7 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 60);
-    camera.position.set(0, 0.5, 6.2);
+    camera.position.set(0, 0.5, targetZoomRef.current);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
@@ -69,21 +142,14 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    // Lighting for solid 3D models
-    const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.72);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(
-      theme === 'light' ? 0xffedd5 : 0x60a5fa,
-      1.8
-    );
+    const keyLight = new THREE.DirectionalLight(theme === 'light' ? 0xffedd5 : 0x60a5fa, 1.8);
     keyLight.position.set(4, 6, 5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(
-      theme === 'light' ? 0xf97316 : 0x06b6d4,
-      1.4
-    );
+    const rimLight = new THREE.DirectionalLight(theme === 'light' ? 0xf97316 : 0x06b6d4, 1.4);
     rimLight.position.set(-5, -3, -4);
     scene.add(rimLight);
 
@@ -96,6 +162,7 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
     scene.add(rootGroup);
 
     const disposables: Array<{ dispose: () => void }> = [];
+    const packetMeshes: Array<{ mesh: THREE.Mesh; offset: number; radius: number }> = [];
 
     if (activeModel === 'shield') {
       const coreGeo = new THREE.DodecahedronGeometry(1.15, 0);
@@ -105,8 +172,7 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
         roughness: 0.25,
         wireframe,
       });
-      const core = new THREE.Mesh(coreGeo, coreMat);
-      rootGroup.add(core);
+      rootGroup.add(new THREE.Mesh(coreGeo, coreMat));
       disposables.push(coreGeo, coreMat);
 
       const shellGeo = new THREE.IcosahedronGeometry(1.65, 1);
@@ -116,8 +182,7 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
         transparent: true,
         opacity: 0.45,
       });
-      const shell = new THREE.Mesh(shellGeo, shellMat);
-      rootGroup.add(shell);
+      rootGroup.add(new THREE.Mesh(shellGeo, shellMat));
       disposables.push(shellGeo, shellMat);
 
       const ringGeo = new THREE.TorusGeometry(2.1, 0.035, 16, 80);
@@ -132,8 +197,50 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
       ring2.rotation.y = Math.PI * 0.4;
       rootGroup.add(ring1, ring2);
       disposables.push(ringGeo, ringMat);
+    } else if (activeModel === 'infra') {
+      // 3D Server Racks + Network Links + Animated Data Packets
+      const rackGeo = new THREE.BoxGeometry(0.65, 1.7, 0.65);
+      const rackMat = new THREE.MeshStandardMaterial({
+        color: accentColor,
+        metalness: 0.65,
+        roughness: 0.3,
+        wireframe,
+      });
+      const ledGeo = new THREE.BoxGeometry(0.45, 0.08, 0.68);
+      const ledMat = new THREE.MeshBasicMaterial({ color: secondaryColor });
+      disposables.push(rackGeo, rackMat, ledGeo, ledMat);
+
+      const rackPositions = [-1.45, 0, 1.45];
+      rackPositions.forEach((rx) => {
+        const rack = new THREE.Mesh(rackGeo, rackMat);
+        rack.position.set(rx, 0, 0);
+        rootGroup.add(rack);
+
+        [-0.45, 0, 0.45].forEach((ly) => {
+          const led = new THREE.Mesh(ledGeo, ledMat);
+          led.position.set(rx, ly, 0);
+          rootGroup.add(led);
+        });
+      });
+
+      const busGeo = new THREE.CylinderGeometry(0.035, 0.035, 3.3, 12);
+      const busMat = new THREE.MeshStandardMaterial({ color: primaryColor });
+      const bus = new THREE.Mesh(busGeo, busMat);
+      bus.rotation.z = Math.PI / 2;
+      bus.position.y = -1.1;
+      rootGroup.add(bus);
+      disposables.push(busGeo, busMat);
+
+      const pktGeo = new THREE.SphereGeometry(0.09, 14, 14);
+      const pktMat = new THREE.MeshBasicMaterial({ color: secondaryColor });
+      disposables.push(pktGeo, pktMat);
+      for (let i = 0; i < 4; i++) {
+        const pkt = new THREE.Mesh(pktGeo, pktMat);
+        pkt.position.y = -1.1;
+        rootGroup.add(pkt);
+        packetMeshes.push({ mesh: pkt, offset: i * 1.5, radius: 1.45 });
+      }
     } else if (activeModel === 'satellite') {
-      // Central Payload Bus
       const busGeo = new THREE.BoxGeometry(0.9, 0.9, 1.3);
       const busMat = new THREE.MeshStandardMaterial({
         color: accentColor,
@@ -141,11 +248,9 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
         roughness: 0.25,
         wireframe,
       });
-      const bus = new THREE.Mesh(busGeo, busMat);
-      rootGroup.add(bus);
+      rootGroup.add(new THREE.Mesh(busGeo, busMat));
       disposables.push(busGeo, busMat);
 
-      // Dual Solar Array Wings
       const wingGeo = new THREE.BoxGeometry(1.75, 0.05, 0.75);
       const wingMat = new THREE.MeshStandardMaterial({
         color: primaryColor,
@@ -160,7 +265,6 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
       rootGroup.add(leftWing, rightWing);
       disposables.push(wingGeo, wingMat);
 
-      // Connector Struts
       const strutGeo = new THREE.CylinderGeometry(0.04, 0.04, 3.2, 12);
       const strutMat = new THREE.MeshStandardMaterial({ color: secondaryColor });
       const strut = new THREE.Mesh(strutGeo, strutMat);
@@ -168,7 +272,6 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
       rootGroup.add(strut);
       disposables.push(strutGeo, strutMat);
 
-      // SAR Radar Dish + Scan Cone
       const dishGeo = new THREE.ConeGeometry(0.55, 0.35, 24, 1, true);
       const dishMat = new THREE.MeshStandardMaterial({
         color: secondaryColor,
@@ -198,7 +301,6 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
       rootGroup.rotation.x = 0.25;
       rootGroup.rotation.z = -0.15;
     } else {
-      // 3x3x3 Neural Lattice Cube
       const nodeGeo = new THREE.SphereGeometry(0.14, 16, 16);
       const nodeMat = new THREE.MeshStandardMaterial({
         color: primaryColor,
@@ -226,17 +328,16 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
         transparent: true,
         opacity: 0.45,
       });
-      const frame = new THREE.Mesh(frameGeo, frameMat);
-      rootGroup.add(frame);
+      rootGroup.add(new THREE.Mesh(frameGeo, frameMat));
       disposables.push(frameGeo, frameMat);
     }
 
-    // Drag to Orbit 360°
     let isDragging = false;
     let prevX = 0;
     let prevY = 0;
     let velX = 0;
     let velY = 0;
+    let lastResetSeen = resetTriggerRef.current;
 
     const onDown = (e: PointerEvent) => {
       isDragging = true;
@@ -273,9 +374,24 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
     };
     window.addEventListener('resize', onResize);
 
+    const clock = new THREE.Clock();
     let frameId = 0;
     const animate = () => {
       frameId = requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      if (resetTriggerRef.current !== lastResetSeen) {
+        lastResetSeen = resetTriggerRef.current;
+        rootGroup.rotation.set(activeModel === 'satellite' ? 0.25 : 0, 0, activeModel === 'satellite' ? -0.15 : 0);
+        velX = 0;
+        velY = 0;
+      }
+
+      camera.position.z += (targetZoomRef.current - camera.position.z) * 0.08;
+
+      packetMeshes.forEach((p) => {
+        p.mesh.position.x = Math.sin(t * 1.8 + p.offset) * p.radius;
+      });
 
       if (!isDragging) {
         if (autoSpinRef.current) {
@@ -307,10 +423,12 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
   }, [activeModel, wireframe, theme]);
 
   const meta = MODEL_META[activeModel];
+  const selectedHotspot = meta.hotspots.find((h) => h.id === activeHotspot) || meta.hotspots[0];
 
   return (
     <section id="models-3d" className="section-container" style={{ padding: '5rem 1.5rem' }}>
       <motion.div
+        ref={stageWrapperRef}
         initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
@@ -319,6 +437,7 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
         style={{
           borderRadius: '22px',
           padding: 'clamp(1.5rem, 3.5vw, 2.5rem)',
+          background: isFullscreen ? 'var(--bg-void)' : undefined,
         }}
       >
         <div
@@ -335,7 +454,7 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
               className="font-mono"
               style={{ fontSize: '0.75rem', color: 'var(--accent-cyan)', letterSpacing: '0.09em' }}
             >
-              INTERACTIVE 3D MODEL STUDIO
+              ENTER THE DIGITAL DIMENSION
             </span>
             <h2
               className="font-display"
@@ -343,15 +462,15 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
                 fontSize: 'clamp(1.7rem, 3vw, 2.35rem)',
                 fontWeight: 800,
                 marginTop: '0.35rem',
-                marginBottom: '0.6rem',
+                marginBottom: '0.5rem',
               }}
             >
               {meta.title}
             </h2>
-            <div className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--accent-blue)', marginBottom: '0.85rem' }}>
+            <div className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--accent-blue)', marginBottom: '0.75rem' }}>
               {meta.project}
             </div>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', marginBottom: '1.35rem' }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.94rem', marginBottom: '1.2rem' }}>
               {meta.description}
             </p>
 
@@ -369,7 +488,7 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '6px',
-                      padding: '0.52rem 0.95rem',
+                      padding: '0.5rem 0.9rem',
                       borderRadius: '10px',
                       fontSize: '0.82rem',
                       fontWeight: 600,
@@ -390,25 +509,96 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
               })}
             </div>
 
+            {/* Interactive Hotspots */}
+            <div style={{ marginBottom: '1rem' }}>
+              <div className="font-mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '0.45rem' }}>
+                INSPECT 3D LAYERS / HOTSPOTS
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '0.55rem' }}>
+                {meta.hotspots.map((h) => {
+                  const sel = h.id === selectedHotspot.id;
+                  return (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => setActiveHotspot(h.id)}
+                      className="font-mono"
+                      style={{
+                        fontSize: '0.72rem',
+                        padding: '4px 10px',
+                        borderRadius: '999px',
+                        border: sel ? '1px solid var(--accent-cyan)' : '1px solid var(--border-glass)',
+                        background: sel ? 'rgba(6, 182, 212, 0.12)' : 'transparent',
+                        color: sel ? 'var(--accent-cyan)' : 'var(--text-muted)',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {h.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                <strong>{selectedHotspot.label}:</strong> {selectedHotspot.detail}
+              </div>
+            </div>
+
             {/* Viewer Controls */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px' }}>
+              <button
+                type="button"
+                onClick={() => (targetZoomRef.current = Math.max(3.8, targetZoomRef.current - 0.7))}
+                className="btn-ghost"
+                style={ctrlBtnStyle}
+                aria-label="Zoom in"
+              >
+                <ZoomIn size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => (targetZoomRef.current = Math.min(9.5, targetZoomRef.current + 0.7))}
+                className="btn-ghost"
+                style={ctrlBtnStyle}
+                aria-label="Zoom out"
+              >
+                <ZoomOut size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  targetZoomRef.current = 6.2;
+                  resetTriggerRef.current += 1;
+                }}
+                className="btn-ghost"
+                style={ctrlBtnStyle}
+                aria-label="Reset camera view"
+              >
+                <RotateCcw size={14} /> Reset
+              </button>
               <button
                 type="button"
                 onClick={() => setWireframe((v) => !v)}
                 className="btn-ghost"
-                style={{ padding: '0.45rem 0.9rem', fontSize: '0.8rem' }}
+                style={ctrlBtnStyle}
               >
-                <Eye size={14} />
-                {wireframe ? 'Solid PBR' : 'Wireframe'}
+                <Eye size={14} /> {wireframe ? 'Solid' : 'Wireframe'}
               </button>
               <button
                 type="button"
                 onClick={() => setAutoSpin((v) => !v)}
                 className="btn-ghost"
-                style={{ padding: '0.45rem 0.9rem', fontSize: '0.8rem' }}
+                style={ctrlBtnStyle}
               >
-                <RotateCw size={14} />
-                {autoSpin ? 'Pause Spin' : 'Auto Spin'}
+                <RotateCw size={14} /> {autoSpin ? 'Pause' : 'Spin'}
+              </button>
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                className="btn-ghost"
+                style={ctrlBtnStyle}
+                aria-label="Toggle fullscreen"
+              >
+                {isFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
               </button>
             </div>
           </div>
@@ -420,7 +610,7 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
               aria-label={meta.title}
               style={{
                 width: '100%',
-                height: 350,
+                height: isFullscreen ? '72vh' : 370,
                 borderRadius: '18px',
                 border: '1px solid var(--border-glass)',
                 background:
@@ -440,7 +630,7 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
                 marginTop: '8px',
               }}
             >
-              DRAG TO ORBIT 360° • REAL-TIME THREE.JS MODEL
+              DRAG TO ORBIT 360° • ZOOM &amp; HOTSPOT CONTROLS ACTIVE
             </div>
           </div>
         </div>
@@ -448,3 +638,8 @@ export function Models3DLab({ theme }: { theme: 'dark' | 'light' }) {
     </section>
   );
 }
+
+const ctrlBtnStyle: React.CSSProperties = {
+  padding: '0.42rem 0.78rem',
+  fontSize: '0.78rem',
+};

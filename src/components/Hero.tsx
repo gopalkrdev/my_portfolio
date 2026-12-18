@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  Download,
+  FileText,
   Mail,
   GraduationCap,
   Code2,
@@ -19,9 +19,15 @@ interface HeroProps {
   speechSupported: boolean;
   isSpeaking: boolean;
   onToggleVoiceIntro: () => void;
+  onOpenResume: () => void;
 }
 
-export function Hero({ speechSupported, isSpeaking, onToggleVoiceIntro }: HeroProps) {
+export function Hero({
+  speechSupported,
+  isSpeaking,
+  onToggleVoiceIntro,
+  onOpenResume,
+}: HeroProps) {
   const { profile } = PORTFOLIO_DATA;
 
   return (
@@ -125,10 +131,10 @@ export function Hero({ speechSupported, isSpeaking, onToggleVoiceIntro }: HeroPr
             </a>
 
             {profile.resumeUrl && (
-              <a href={profile.resumeUrl} download className="btn-ghost">
-                <Download size={16} />
-                Download Resume
-              </a>
+              <button type="button" onClick={onOpenResume} className="btn-ghost">
+                <FileText size={16} />
+                View Resume
+              </button>
             )}
 
             <a href="#contact" className="btn-ghost">

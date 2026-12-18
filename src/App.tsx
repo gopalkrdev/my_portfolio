@@ -42,6 +42,9 @@ const RecruiterSnapshot = lazy(() =>
 const AdminDashboard = lazy(() =>
   import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
 );
+const ResumeModal = lazy(() =>
+  import('./components/ResumeModal').then((m) => ({ default: m.ResumeModal }))
+);
 
 function detectWebGL(): boolean {
   if (typeof window === 'undefined') return false;
@@ -69,6 +72,7 @@ export function App() {
   const [briefOpen, setBriefOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectCaseStudy | null>(null);
 
   const [dynamicProjects, setDynamicProjects] = useState<ProjectCaseStudy[]>([]);
@@ -162,6 +166,7 @@ export function App() {
               speechSupported={speechSupported}
               isSpeaking={isSpeaking}
               onToggleVoiceIntro={toggleVoiceIntro}
+              onOpenResume={() => setResumeOpen(true)}
             />
           </div>
           <div className="section-divider" />
@@ -252,7 +257,12 @@ export function App() {
               onOpenRecruiterBrief={() => setBriefOpen(true)}
               onOpenAdmin={() => setAdminOpen(true)}
               onOpenTerminal={() => setTerminalOpen(true)}
+              onOpenResume={() => setResumeOpen(true)}
             />
+          )}
+
+          {resumeOpen && (
+            <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
           )}
 
           {terminalOpen && (
