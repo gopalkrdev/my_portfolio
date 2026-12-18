@@ -74,6 +74,12 @@ body {
 :root[data-theme='light'] .band-about {
   background: #fff7ed;
 }
+:root[data-theme='light'] .band-focus {
+  background: #ffffff;
+}
+:root[data-theme='light'] .band-beyond {
+  background: #f0f9ff;
+}
 :root[data-theme='light'] .band-skills {
   background: #f8fafc;
 }

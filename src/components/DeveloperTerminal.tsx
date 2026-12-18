@@ -17,6 +17,7 @@ interface DeveloperTerminalProps {
 
 const COMMANDS = [
   'help',
+  'about',
   'whoami',
   'skills',
   'projects',
@@ -86,7 +87,7 @@ export function DeveloperTerminal({
     if (lower === 'help') {
       pushLines([
         { type: 'accent', text: 'Available commands:' },
-        { type: 'out', text: '  whoami              — Developer summary & current status' },
+        { type: 'out', text: '  about / whoami      — Developer summary & current status' },
         { type: 'out', text: '  skills              — Technical stack by category' },
         { type: 'out', text: '  projects            — List all featured projects' },
         { type: 'out', text: '  open <project>      — Open project case study (e.g. open passiveshield)' },
@@ -99,7 +100,7 @@ export function DeveloperTerminal({
       return;
     }
 
-    if (lower === 'whoami') {
+    if (lower === 'whoami' || lower === 'about') {
       pushLines([
         { type: 'accent', text: `${profile.name} — ${profile.positioning}` },
         { type: 'out', text: `Location: ${profile.location}` },

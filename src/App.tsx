@@ -1,13 +1,11 @@
-import { useEffect, useState, useCallback } from 'react';
+import { lazy, Suspense, useEffect, useState, useCallback } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { PORTFOLIO_DATA, type ProjectCaseStudy } from './data/portfolioData';
-import { SpaceCanvas3D } from './components/SpaceCanvas3D';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
+import { ServicesSection } from './components/ServicesSection';
 import { Skills } from './components/Skills';
-import { TechOrbit3D } from './components/TechOrbit3D';
-import { Models3DLab } from './components/Models3DLab';
 import { FeaturedProjects } from './components/FeaturedProjects';
 import { ExperienceTimeline } from './components/ExperienceTimeline';
 import { Journey } from './components/Journey';
@@ -15,15 +13,45 @@ import { Education } from './components/Education';
 import { ArticlesSection, type ArticleItem } from './components/ArticlesSection';
 import { CommunityWall, type GuestbookEntry } from './components/CommunityWall';
 import { GitHubPulse } from './components/GitHubPulse';
-import { DeveloperTerminal } from './components/DeveloperTerminal';
+import { BeyondTheCode } from './components/BeyondTheCode';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { BackToTop } from './components/BackToTop';
-import { CommandPalette } from './components/CommandPalette';
+import { CustomCursor } from './components/CustomCursor';
 import { AIAssistant } from './components/AIAssistant';
-import { RecruiterSnapshot } from './components/RecruiterSnapshot';
-import { AdminDashboard } from './components/AdminDashboard';
 import { useVoiceAssistant } from './hooks/useVoiceAssistant';
+
+const SpaceCanvas3D = lazy(() =>
+  import('./components/SpaceCanvas3D').then((m) => ({ default: m.SpaceCanvas3D }))
+);
+const TechOrbit3D = lazy(() =>
+  import('./components/TechOrbit3D').then((m) => ({ default: m.TechOrbit3D }))
+);
+const Models3DLab = lazy(() =>
+  import('./components/Models3DLab').then((m) => ({ default: m.Models3DLab }))
+);
+const CommandPalette = lazy(() =>
+  import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette }))
+);
+const DeveloperTerminal = lazy(() =>
+  import('./components/DeveloperTerminal').then((m) => ({ default: m.DeveloperTerminal }))
+);
+const RecruiterSnapshot = lazy(() =>
+  import('./components/RecruiterSnapshot').then((m) => ({ default: m.RecruiterSnapshot }))
+);
+const AdminDashboard = lazy(() =>
+  import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+
+function detectWebGL(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
 
 export function App() {
   const { profile } = PORTFOLIO_DATA;
@@ -35,6 +63,7 @@ export function App() {
     return 'dark';
   });
 
+  const [webglReady] = useState<boolean>(() => detectWebGL());
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
@@ -111,7 +140,12 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div style={{ position: 'relative', minHeight: '100vh' }}>
-        {theme === 'dark' && <SpaceCanvas3D />}
+        <CustomCursor />
+        {theme === 'dark' && webglReady && (
+          <Suspense fallback={null}>
+            <SpaceCanvas3D />
+          </Suspense>
+        )}
 
         <Navbar
           name={profile.name}
@@ -135,17 +169,29 @@ export function App() {
             <About />
           </div>
           <div className="section-divider" />
+          <div className="band-focus">
+            <ServicesSection />
+          </div>
+          <div className="section-divider" />
           <div className="band-skills">
             <Skills />
           </div>
-          <div className="section-divider" />
-          <div className="band-orbit">
-            <TechOrbit3D theme={theme} />
-          </div>
-          <div className="section-divider" />
-          <div className="band-models">
-            <Models3DLab theme={theme} />
-          </div>
+          {webglReady && (
+            <>
+              <div className="section-divider" />
+              <div className="band-orbit">
+                <Suspense fallback={null}>
+                  <TechOrbit3D theme={theme} />
+                </Suspense>
+              </div>
+              <div className="section-divider" />
+              <div className="band-models">
+                <Suspense fallback={null}>
+                  <Models3DLab theme={theme} />
+                </Suspense>
+              </div>
+            </>
+          )}
           <div className="section-divider" />
           <div className="band-projects">
             <FeaturedProjects
@@ -162,6 +208,13 @@ export function App() {
           <div className="band-journey">
             <Journey />
             <Education />
+          </div>
+          <div className="section-divider" />
+          <div className="band-beyond">
+            <BeyondTheCode
+              onOpenTerminal={() => setTerminalOpen(true)}
+              onOpenAI={() => setAiOpen(true)}
+            />
           </div>
           <div className="section-divider" />
           <div className="band-articles">
@@ -188,36 +241,46 @@ export function App() {
         <Footer onOpenAdmin={() => setAdminOpen(true)} />
         <BackToTop />
 
-        <CommandPalette
-          open={paletteOpen}
-          onClose={() => setPaletteOpen(false)}
-          onSelectProject={setSelectedProject}
-          onOpenAI={() => setAiOpen(true)}
-          onToggleVoiceIntro={toggleVoiceIntro}
-          onOpenRecruiterBrief={() => setBriefOpen(true)}
-          onOpenAdmin={() => setAdminOpen(true)}
-          onOpenTerminal={() => setTerminalOpen(true)}
-        />
+        <Suspense fallback={null}>
+          {paletteOpen && (
+            <CommandPalette
+              open={paletteOpen}
+              onClose={() => setPaletteOpen(false)}
+              onSelectProject={setSelectedProject}
+              onOpenAI={() => setAiOpen(true)}
+              onToggleVoiceIntro={toggleVoiceIntro}
+              onOpenRecruiterBrief={() => setBriefOpen(true)}
+              onOpenAdmin={() => setAdminOpen(true)}
+              onOpenTerminal={() => setTerminalOpen(true)}
+            />
+          )}
 
-        <DeveloperTerminal
-          open={terminalOpen}
-          onClose={() => setTerminalOpen(false)}
-          onSelectProject={setSelectedProject}
-        />
+          {terminalOpen && (
+            <DeveloperTerminal
+              open={terminalOpen}
+              onClose={() => setTerminalOpen(false)}
+              onSelectProject={setSelectedProject}
+            />
+          )}
 
-        <RecruiterSnapshot
-          open={briefOpen}
-          onClose={() => setBriefOpen(false)}
-          onOpenProject={setSelectedProject}
-        />
+          {briefOpen && (
+            <RecruiterSnapshot
+              open={briefOpen}
+              onClose={() => setBriefOpen(false)}
+              onOpenProject={setSelectedProject}
+            />
+          )}
 
-        <AdminDashboard
-          open={adminOpen}
-          onClose={() => setAdminOpen(false)}
-          dynamicProjects={dynamicProjects}
-          dynamicArticles={dynamicArticles}
-          onRefreshData={fetchDynamicContent}
-        />
+          {adminOpen && (
+            <AdminDashboard
+              open={adminOpen}
+              onClose={() => setAdminOpen(false)}
+              dynamicProjects={dynamicProjects}
+              dynamicArticles={dynamicArticles}
+              onRefreshData={fetchDynamicContent}
+            />
+          )}
+        </Suspense>
 
         <AIAssistant
           open={aiOpen}

@@ -58,7 +58,7 @@ export const PORTFOLIO_DATA = {
     intro:
       'Second-year B.Tech Computer Science & Engineering (AI/ML) student at MIMIT Malout with hands-on experience building full-stack web applications, REST APIs, and a machine-learning-based network threat detection prototype.',
     avatar: '/avatar.jpg',
-    resumeUrl: '/resume.pdf' as string | null,
+    resumeUrl: '/Gopal-Kumar-Resume.pdf' as string | null,
     email: 'gopalkumar977156@gmail.com',
     githubUrl: 'https://github.com/gopalkrdev',
     linkedinUrl: 'https://www.linkedin.com/in/gopal-kumar01/',
@@ -210,6 +210,36 @@ export const PORTFOLIO_DATA = {
       whatILearned:
         'Cloud asset management with Cloudinary, Supabase backend integration, and building for real student workflows.',
       githubUrl: 'https://github.com/gopalkrdev',
+      liveUrl: 'https://frontend-coral-phi-55.vercel.app/',
+      accent: '#3b82f6',
+    },
+    {
+      id: 'autopatch-ai',
+      title: 'AutoPatch AI',
+      category: 'AI & Automation',
+      status: 'Open-Source Repository',
+      tagline: 'Automated vulnerability triage and AI-assisted patch suggestion workflow.',
+      overview:
+        'Explores combining static security checks with AI-assisted remediation suggestions to help developers spot and fix common code issues faster.',
+      problemStatement:
+        'Developers often miss avoidable security misconfigurations during rapid iteration when manual security review is delayed.',
+      approach:
+        'Built an automated workflow that flags common risk patterns and proposes reviewable remediation guidance.',
+      solution:
+        'A developer-focused pipeline pairing rule-based security analysis with readable fix suggestions.',
+      keyFeatures: [
+        'Automated scan summary highlighting potential security weaknesses',
+        'Human-reviewable patch suggestions with clear explanations',
+        'Developer-friendly issue categorization',
+      ],
+      technicalArchitecture:
+        'Python analysis runner paired with an interactive review workflow for inspecting findings and suggested patches.',
+      stack: ['Python', 'JavaScript', 'Node.js', 'AI Integration'],
+      challengesFaced:
+        'Minimizing false positives while keeping suggested fixes safe for developer review.',
+      whatILearned:
+        'Static analysis rules and why human-in-the-loop validation is essential for automated security tooling.',
+      githubUrl: 'https://github.com/gopalkrdev/autopatch-ai',
       liveUrl: null,
       accent: '#3b82f6',
     },
@@ -270,6 +300,36 @@ export const PORTFOLIO_DATA = {
       whatILearned:
         'Geospatial Python tooling (h5py, rasterio), interdisciplinary teamwork, and building under global hackathon deadlines.',
       githubUrl: 'https://github.com/gopalkrdev',
+      liveUrl: 'https://frontend-coral-phi-55.vercel.app/',
+      accent: '#3b82f6',
+    },
+    {
+      id: 'autopatch-ai',
+      title: 'AutoPatch AI',
+      category: 'AI & Automation',
+      status: 'Open-Source Repository',
+      tagline: 'Automated vulnerability triage and AI-assisted patch suggestion workflow.',
+      overview:
+        'Explores combining static security checks with AI-assisted remediation suggestions to help developers spot and fix common code issues faster.',
+      problemStatement:
+        'Developers often miss avoidable security misconfigurations during rapid iteration when manual security review is delayed.',
+      approach:
+        'Built an automated workflow that flags common risk patterns and proposes reviewable remediation guidance.',
+      solution:
+        'A developer-focused pipeline pairing rule-based security analysis with readable fix suggestions.',
+      keyFeatures: [
+        'Automated scan summary highlighting potential security weaknesses',
+        'Human-reviewable patch suggestions with clear explanations',
+        'Developer-friendly issue categorization',
+      ],
+      technicalArchitecture:
+        'Python analysis runner paired with an interactive review workflow for inspecting findings and suggested patches.',
+      stack: ['Python', 'JavaScript', 'Node.js', 'AI Integration'],
+      challengesFaced:
+        'Minimizing false positives while keeping suggested fixes safe for developer review.',
+      whatILearned:
+        'Static analysis rules and why human-in-the-loop validation is essential for automated security tooling.',
+      githubUrl: 'https://github.com/gopalkrdev/autopatch-ai',
       liveUrl: null,
       accent: '#3b82f6',
     },
@@ -330,7 +390,7 @@ export const PORTFOLIO_DATA = {
       whatILearned:
         'User-centered security design and rapid prototyping under hackathon constraints.',
       githubUrl: 'https://github.com/gopalkrdev',
-      liveUrl: null,
+      liveUrl: 'https://cyber-kavach-five.vercel.app/',
       accent: '#06b6d4',
     },
     {
