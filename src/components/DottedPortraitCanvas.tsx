@@ -25,6 +25,7 @@ export function DottedPortraitCanvas({ imageSrc, name }: DottedPortraitCanvasPro
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<DotParticle[]>([]);
   const startTimeRef = useRef<number>(performance.now());
+  const hasEnteredViewRef = useRef<boolean>(false);
   const mouseRef = useRef<{ x: number; y: number; active: boolean }>({
     x: -9999,
     y: -9999,
@@ -49,6 +50,7 @@ export function DottedPortraitCanvas({ imageSrc, name }: DottedPortraitCanvasPro
       p.vy = 0;
     }
     startTimeRef.current = performance.now();
+    hasEnteredViewRef.current = true;
   };
 
   useEffect(() => {
@@ -173,11 +175,28 @@ export function DottedPortraitCanvas({ imageSrc, name }: DottedPortraitCanvasPro
       particlesRef.current = particles;
       startTimeRef.current = performance.now();
 
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting && !hasEnteredViewRef.current) {
+              hasEnteredViewRef.current = true;
+              startTimeRef.current = performance.now();
+              observer.disconnect();
+              break;
+            }
+          }
+        },
+        { threshold: 0.25 }
+      );
+      observer.observe(canvas);
+
       const render = (now: number) => {
         if (!isMounted) return;
         frameId = requestAnimationFrame(render);
 
         ctx.clearRect(0, 0, width, height);
+
+        if (!hasEnteredViewRef.current) return;
 
         const elapsed = now - startTimeRef.current;
         const mouse = mouseRef.current;
