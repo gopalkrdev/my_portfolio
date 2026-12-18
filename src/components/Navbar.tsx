@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, X, Search, Briefcase } from 'lucide-react';
+import { Menu, X, Search, Briefcase, Terminal } from 'lucide-react';
 
 const NAV_LINKS = [
   { id: 'home', label: 'Home', href: '#home' },
@@ -15,9 +15,16 @@ interface NavbarProps {
   monogram: string;
   onOpenPalette: () => void;
   onOpenRecruiterBrief: () => void;
+  onOpenTerminal: () => void;
 }
 
-export function Navbar({ name, monogram, onOpenPalette, onOpenRecruiterBrief }: NavbarProps) {
+export function Navbar({
+  name,
+  monogram,
+  onOpenPalette,
+  onOpenRecruiterBrief,
+  onOpenTerminal,
+}: NavbarProps) {
   const [progress, setProgress] = useState(0);
   const [activeId, setActiveId] = useState('home');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -173,6 +180,28 @@ export function Navbar({ name, monogram, onOpenPalette, onOpenRecruiterBrief }: 
           >
             <Briefcase size={13} />
             <span>Recruiter Brief</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenTerminal}
+            aria-label="Open developer terminal"
+            title="Open Interactive Terminal"
+            className="desktop-cta font-mono"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '0.46rem 0.7rem',
+              borderRadius: '9px',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              background: 'rgba(255, 255, 255, 0.04)',
+              color: '#38bdf8',
+              fontSize: '0.76rem',
+              cursor: 'pointer',
+            }}
+          >
+            <Terminal size={13} />
           </button>
 
           <button

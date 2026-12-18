@@ -116,6 +116,42 @@ export function ProjectDetails({ project, onClose }: ProjectDetailsProps) {
 
               <SectionBlock title="6. Technical Architecture" body={project.technicalArchitecture} />
 
+              {/* Visual System Flow */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                  gap: '0.65rem',
+                  padding: '0.9rem',
+                  borderRadius: '12px',
+                  background: 'rgba(59, 130, 246, 0.06)',
+                  border: '1px solid rgba(59, 130, 246, 0.2)',
+                }}
+              >
+                {[
+                  { stage: '01 • Client / Input', tech: project.stack[0] || 'UI Layer' },
+                  { stage: '02 • Core Engine / API', tech: project.stack[1] || 'Logic Layer' },
+                  { stage: '03 • Data / Output', tech: project.stack[2] || 'Persistence' },
+                ].map((node) => (
+                  <div
+                    key={node.stage}
+                    style={{
+                      padding: '0.65rem 0.75rem',
+                      borderRadius: '9px',
+                      background: 'rgba(6, 9, 19, 0.7)',
+                      border: '1px solid rgba(255,255,255,0.08)',
+                    }}
+                  >
+                    <div className="font-mono" style={{ fontSize: '0.68rem', color: project.accent }}>
+                      {node.stage}
+                    </div>
+                    <div style={{ fontSize: '0.86rem', fontWeight: 600, color: '#f8fafc', marginTop: 2 }}>
+                      {node.tech}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
               <div>
                 <h4 className="font-mono" style={labelStyle}>
                   7. TECHNOLOGY STACK

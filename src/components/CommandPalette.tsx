@@ -9,6 +9,7 @@ import {
   Copy,
   Compass,
   Briefcase,
+  Terminal,
   X,
 } from 'lucide-react';
 import { PORTFOLIO_DATA, type ProjectCaseStudy } from '../data/portfolioData';
@@ -21,6 +22,7 @@ interface CommandPaletteProps {
   onToggleVoiceIntro: () => void;
   onOpenRecruiterBrief: () => void;
   onOpenAdmin: () => void;
+  onOpenTerminal: () => void;
 }
 
 interface CommandItem {
@@ -40,12 +42,24 @@ export function CommandPalette({
   onToggleVoiceIntro,
   onOpenRecruiterBrief,
   onOpenAdmin,
+  onOpenTerminal,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   const items = useMemo<CommandItem[]>(() => {
     const actions: CommandItem[] = [
+      {
+        id: 'act-terminal',
+        label: 'Open Developer Terminal (CLI)',
+        hint: 'Interactive shell with live GitHub lookup',
+        group: 'Actions',
+        icon: Terminal,
+        run: () => {
+          onClose();
+          onOpenTerminal();
+        },
+      },
       {
         id: 'act-admin',
         label: 'Open Portfolio Admin Studio',
@@ -130,7 +144,7 @@ export function CommandPalette({
     }
 
     return [...actions, ...nav, ...proj];
-  }, [onClose, onOpenAI, onSelectProject, onToggleVoiceIntro, onOpenRecruiterBrief, onOpenAdmin]);
+  }, [onClose, onOpenAI, onSelectProject, onToggleVoiceIntro, onOpenRecruiterBrief, onOpenAdmin, onOpenTerminal]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

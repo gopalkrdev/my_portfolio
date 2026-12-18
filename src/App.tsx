@@ -12,6 +12,8 @@ import { Journey } from './components/Journey';
 import { Education } from './components/Education';
 import { ArticlesSection, type ArticleItem } from './components/ArticlesSection';
 import { CommunityWall, type GuestbookEntry } from './components/CommunityWall';
+import { GitHubPulse } from './components/GitHubPulse';
+import { DeveloperTerminal } from './components/DeveloperTerminal';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { BackToTop } from './components/BackToTop';
@@ -27,6 +29,7 @@ export function App() {
   const [aiOpen, setAiOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<ProjectCaseStudy | null>(null);
 
   const [dynamicProjects, setDynamicProjects] = useState<ProjectCaseStudy[]>([]);
@@ -96,6 +99,7 @@ export function App() {
           monogram={profile.monogram}
           onOpenPalette={() => setPaletteOpen(true)}
           onOpenRecruiterBrief={() => setBriefOpen(true)}
+          onOpenTerminal={() => setTerminalOpen(true)}
         />
 
         <main style={{ position: 'relative', zIndex: 2 }}>
@@ -122,6 +126,8 @@ export function App() {
           <div className="section-divider" />
           <ArticlesSection dynamicArticles={dynamicArticles} />
           <div className="section-divider" />
+          <GitHubPulse />
+          <div className="section-divider" />
           <CommunityWall
             entries={guestbookEntries}
             cloudConnected={cloudConnected}
@@ -142,6 +148,13 @@ export function App() {
           onToggleVoiceIntro={toggleVoiceIntro}
           onOpenRecruiterBrief={() => setBriefOpen(true)}
           onOpenAdmin={() => setAdminOpen(true)}
+          onOpenTerminal={() => setTerminalOpen(true)}
+        />
+
+        <DeveloperTerminal
+          open={terminalOpen}
+          onClose={() => setTerminalOpen(false)}
+          onSelectProject={setSelectedProject}
         />
 
         <RecruiterSnapshot
