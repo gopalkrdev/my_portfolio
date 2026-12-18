@@ -145,7 +145,7 @@ export function CommunityWall({ entries, cloudConnected, onAddEntry }: Community
           <select
             value={intent}
             onChange={(e) => setIntent(e.target.value)}
-            style={{ ...inputStyle, background: '#0d1321' }}
+            style={{ ...inputStyle, background: 'var(--bg-surface-strong)' }}
           >
             {INTENTS.map((item) => (
               <option key={item} value={item}>
@@ -238,8 +238,8 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '0.75rem 0.95rem',
   borderRadius: '10px',
-  background: 'rgba(255, 255, 255, 0.04)',
-  border: '1px solid rgba(255, 255, 255, 0.12)',
-  color: '#f8fafc',
+  background: 'rgba(148, 163, 184, 0.08)',
+  border: '1px solid var(--border-glass)',
+  color: 'var(--text-primary)',
   fontSize: '0.9rem',
 };

@@ -232,12 +232,22 @@ export function DottedPortraitCanvas({ imageSrc, name }: DottedPortraitCanvasPro
           p.y += p.vy;
 
           const drawAlpha = p.alpha * Math.min(1, t * 1.25);
+          const isLightTheme = document.documentElement.dataset.theme === 'light';
           if (isMono) {
             const lum = Math.round(0.299 * p.r + 0.587 * p.g + 0.114 * p.b);
-            const cR = Math.min(255, Math.round(lum * 0.85 + 20));
-            const cG = Math.min(255, Math.round(lum * 1.02 + 35));
-            const cB = Math.min(255, Math.round(lum * 1.08 + 45));
-            ctx.fillStyle = `rgba(${cR}, ${cG}, ${cB}, ${drawAlpha})`;
+            if (isLightTheme) {
+              const shade = Math.max(15, 210 - lum);
+              ctx.fillStyle = `rgba(${Math.min(255, shade + 40)}, ${Math.round(shade * 0.6)}, 20, ${drawAlpha})`;
+            } else {
+              const cR = Math.min(255, Math.round(lum * 0.85 + 20));
+              const cG = Math.min(255, Math.round(lum * 1.02 + 35));
+              const cB = Math.min(255, Math.round(lum * 1.08 + 45));
+              ctx.fillStyle = `rgba(${cR}, ${cG}, ${cB}, ${drawAlpha})`;
+            }
+          } else if (isLightTheme) {
+            // Keep crisp contrast against white background by darkening very bright pixels slightly
+            const darken = p.r > 210 && p.g > 210 && p.b > 210 ? 0.52 : 0.88;
+            ctx.fillStyle = `rgba(${Math.round(p.r * darken)}, ${Math.round(p.g * darken)}, ${Math.round(p.b * darken)}, ${drawAlpha})`;
           } else {
             ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${drawAlpha})`;
           }

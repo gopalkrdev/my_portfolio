@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, X, Search, Briefcase, Terminal } from 'lucide-react';
+import { Menu, X, Command, Briefcase, Terminal, Sun, Moon } from 'lucide-react';
 
 const NAV_LINKS = [
   { id: 'home', label: 'Home', href: '#home' },
@@ -12,7 +12,8 @@ const NAV_LINKS = [
 
 interface NavbarProps {
   name: string;
-  monogram: string;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
   onOpenPalette: () => void;
   onOpenRecruiterBrief: () => void;
   onOpenTerminal: () => void;
@@ -20,7 +21,8 @@ interface NavbarProps {
 
 export function Navbar({
   name,
-  monogram,
+  theme,
+  onToggleTheme,
   onOpenPalette,
   onOpenRecruiterBrief,
   onOpenTerminal,
@@ -34,7 +36,6 @@ export function Navbar({
       const total = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(total > 0 ? Math.min((window.scrollY / total) * 100, 100) : 0);
 
-      // Active section tracking
       const scrollPos = window.scrollY + 140;
       for (let i = NAV_LINKS.length - 1; i >= 0; i--) {
         const el = document.getElementById(NAV_LINKS[i].id);
@@ -49,6 +50,8 @@ export function Navbar({
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const isLight = theme === 'light';
 
   return (
     <header
@@ -67,7 +70,7 @@ export function Navbar({
           maxWidth: 1180,
           margin: '0 auto',
           borderRadius: '16px',
-          padding: '0.65rem 1.15rem',
+          padding: '0.6rem 1.1rem',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -83,11 +86,14 @@ export function Navbar({
             left: 0,
             height: 2,
             width: `${progress}%`,
-            background: 'linear-gradient(90deg, var(--accent-blue), var(--accent-cyan))',
+            background: isLight
+              ? 'linear-gradient(90deg, #f97316, #ea580c)'
+              : 'linear-gradient(90deg, var(--accent-blue), var(--accent-cyan))',
             transition: 'width 0.1s linear',
           }}
         />
 
+        {/* Custom Geometric GK Logo */}
         <a
           href="#home"
           className="font-display"
@@ -97,32 +103,45 @@ export function Navbar({
             gap: '10px',
             textDecoration: 'none',
             color: 'var(--text-primary)',
-            fontWeight: 700,
+            fontWeight: 800,
             fontSize: '1.02rem',
             letterSpacing: '-0.02em',
           }}
         >
-          <span
-            className="font-mono"
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: '9px',
-              display: 'grid',
-              placeItems: 'center',
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(6, 182, 212, 0.25))',
-              border: '1px solid rgba(96, 165, 250, 0.4)',
-              color: '#93c5fd',
-            }}
-          >
-            {monogram}
-          </span>
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="navLogoGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor={isLight ? '#f97316' : '#3b82f6'} />
+                <stop offset="100%" stopColor={isLight ? '#ea580c' : '#06b6d4'} />
+              </linearGradient>
+            </defs>
+            <rect
+              width="64"
+              height="64"
+              rx="16"
+              fill={isLight ? '#fff7ed' : '#0b1222'}
+              stroke="url(#navLogoGrad)"
+              strokeWidth="3"
+            />
+            <path
+              d="M28 21H19C16.79 21 15 22.79 15 25V39C15 41.21 16.79 43 19 43H28C29.66 43 31 41.66 31 40V32H23.5"
+              stroke={isLight ? '#0f172a' : '#ffffff'}
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M37 21V43M49 21L38.5 32L49.5 43"
+              stroke="url(#navLogoGrad)"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
           <span>{name}</span>
         </a>
 
-        <nav aria-label="Primary Navigation" className="desktop-nav" style={{ display: 'flex', gap: '1.5rem' }}>
+        <nav aria-label="Primary Navigation" className="desktop-nav" style={{ display: 'flex', gap: '1.35rem' }}>
           {NAV_LINKS.map((item) => {
             const isActive = activeId === item.id;
             return (
@@ -131,7 +150,7 @@ export function Navbar({
                 href={item.href}
                 style={{
                   position: 'relative',
-                  color: isActive ? '#ffffff' : 'var(--text-muted)',
+                  color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
                   textDecoration: 'none',
                   fontSize: '0.88rem',
                   fontWeight: isActive ? 600 : 500,
@@ -150,7 +169,9 @@ export function Navbar({
                       bottom: -2,
                       height: 2,
                       borderRadius: 999,
-                      background: 'linear-gradient(90deg, var(--accent-blue), var(--accent-cyan))',
+                      background: isLight
+                        ? 'linear-gradient(90deg, #f97316, #ea580c)'
+                        : 'linear-gradient(90deg, var(--accent-blue), var(--accent-cyan))',
                     }}
                   />
                 )}
@@ -159,7 +180,29 @@ export function Navbar({
           })}
         </nav>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+          {/* Theme Switcher */}
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={isLight ? 'Switch to Dark Mode' : 'Switch to White-Orange Light Mode'}
+            title={isLight ? 'Dark Theme' : 'White & Orange Light Theme'}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 34,
+              height: 34,
+              borderRadius: '9px',
+              border: '1px solid var(--border-glass)',
+              background: isLight ? '#fff7ed' : 'rgba(255, 255, 255, 0.05)',
+              color: isLight ? '#ea580c' : '#fbbf24',
+              cursor: 'pointer',
+            }}
+          >
+            {isLight ? <Moon size={15} /> : <Sun size={15} />}
+          </button>
+
           <button
             type="button"
             onClick={onOpenRecruiterBrief}
@@ -168,12 +211,12 @@ export function Navbar({
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '0.48rem 0.85rem',
+              padding: '0.46rem 0.8rem',
               borderRadius: '9px',
-              border: '1px solid rgba(20, 184, 166, 0.35)',
-              background: 'rgba(20, 184, 166, 0.1)',
-              color: '#5eead4',
-              fontSize: '0.8rem',
+              border: isLight ? '1px solid rgba(234, 88, 12, 0.35)' : '1px solid rgba(20, 184, 166, 0.35)',
+              background: isLight ? 'rgba(249, 115, 22, 0.1)' : 'rgba(20, 184, 166, 0.1)',
+              color: isLight ? '#ea580c' : '#5eead4',
+              fontSize: '0.78rem',
               fontWeight: 600,
               cursor: 'pointer',
             }}
@@ -186,50 +229,54 @@ export function Navbar({
             type="button"
             onClick={onOpenTerminal}
             aria-label="Open developer terminal"
-            title="Open Interactive Terminal"
-            className="desktop-cta font-mono"
+            title="Interactive Terminal"
+            className="desktop-cta"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '5px',
-              padding: '0.46rem 0.7rem',
+              justifyContent: 'center',
+              width: 34,
+              height: 34,
               borderRadius: '9px',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              background: 'rgba(255, 255, 255, 0.04)',
-              color: '#38bdf8',
-              fontSize: '0.76rem',
+              border: '1px solid var(--border-glass)',
+              background: isLight ? '#f8fafc' : 'rgba(255, 255, 255, 0.04)',
+              color: isLight ? '#ea580c' : '#38bdf8',
               cursor: 'pointer',
             }}
           >
-            <Terminal size={13} />
+            <Terminal size={14} />
           </button>
 
           <button
             type="button"
             onClick={onOpenPalette}
             aria-label="Open command palette"
+            title="Search & Commands (Ctrl+K)"
             className="desktop-cta font-mono"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '0.46rem 0.75rem',
+              gap: '5px',
+              padding: '0.44rem 0.72rem',
               borderRadius: '9px',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              background: 'rgba(255, 255, 255, 0.04)',
-              color: 'var(--text-muted)',
-              fontSize: '0.76rem',
+              border: isLight ? '1px solid rgba(234, 88, 12, 0.3)' : '1px solid rgba(59, 130, 246, 0.3)',
+              background: isLight
+                ? 'linear-gradient(135deg, rgba(249,115,22,0.12), rgba(251,146,60,0.08))'
+                : 'linear-gradient(135deg, rgba(59,130,246,0.12), rgba(6,182,212,0.08))',
+              color: isLight ? '#c2410c' : '#93c5fd',
+              fontSize: '0.75rem',
+              fontWeight: 600,
               cursor: 'pointer',
             }}
           >
-            <Search size={13} />
-            <span>⌘K</span>
+            <Command size={13} />
+            <span>K</span>
           </button>
 
           <a
             href="#contact"
             className="btn-primary desktop-cta"
-            style={{ padding: '0.52rem 1.05rem', fontSize: '0.84rem' }}
+            style={{ padding: '0.5rem 1rem', fontSize: '0.82rem' }}
           >
             Let&apos;s Connect
           </a>
@@ -242,10 +289,10 @@ export function Navbar({
             onClick={() => setMobileOpen((v) => !v)}
             style={{
               display: 'none',
-              background: 'rgba(255,255,255,0.05)',
-              border: '1px solid rgba(255,255,255,0.1)',
+              background: isLight ? '#f1f5f9' : 'rgba(255,255,255,0.05)',
+              border: '1px solid var(--border-glass)',
               borderRadius: '8px',
-              color: '#fff',
+              color: 'var(--text-primary)',
               cursor: 'pointer',
               padding: 6,
             }}
@@ -277,24 +324,52 @@ export function Navbar({
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 style={{
-                  color: isActive ? '#60a5fa' : 'var(--text-secondary)',
+                  color: isActive ? (isLight ? '#ea580c' : '#60a5fa') : 'var(--text-secondary)',
                   textDecoration: 'none',
                   fontSize: '0.96rem',
                   fontWeight: isActive ? 600 : 500,
                   padding: '8px 10px',
                   borderRadius: '8px',
-                  background: isActive ? 'rgba(59, 130, 246, 0.1)' : 'transparent',
+                  background: isActive
+                    ? isLight
+                      ? 'rgba(249, 115, 22, 0.1)'
+                      : 'rgba(59, 130, 246, 0.1)'
+                    : 'transparent',
                 }}
               >
                 {item.label}
               </a>
             );
           })}
+          <div style={{ display: 'flex', gap: '8px', marginTop: '0.35rem' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenRecruiterBrief();
+              }}
+              className="btn-ghost"
+              style={{ flex: 1, justifyContent: 'center', fontSize: '0.84rem' }}
+            >
+              Recruiter Brief
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenTerminal();
+              }}
+              className="btn-ghost"
+              style={{ flex: 1, justifyContent: 'center', fontSize: '0.84rem' }}
+            >
+              Terminal
+            </button>
+          </div>
           <a
             href="#contact"
             onClick={() => setMobileOpen(false)}
             className="btn-primary"
-            style={{ justifyContent: 'center', marginTop: '0.4rem' }}
+            style={{ justifyContent: 'center', marginTop: '0.25rem' }}
           >
             Let&apos;s Connect
           </a>
@@ -302,7 +377,7 @@ export function Navbar({
       )}
 
       <style>{`
-        @media (max-width: 860px) {
+        @media (max-width: 960px) {
           .desktop-nav, .desktop-cta { display: none !important; }
           .mobile-menu-btn { display: inline-flex !important; }
         }

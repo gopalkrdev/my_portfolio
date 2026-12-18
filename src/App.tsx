@@ -6,6 +6,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
 import { Skills } from './components/Skills';
+import { TechOrbit3D } from './components/TechOrbit3D';
 import { FeaturedProjects } from './components/FeaturedProjects';
 import { ExperienceTimeline } from './components/ExperienceTimeline';
 import { Journey } from './components/Journey';
@@ -25,6 +26,14 @@ import { useVoiceAssistant } from './hooks/useVoiceAssistant';
 
 export function App() {
   const { profile } = PORTFOLIO_DATA;
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('gk_theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+    }
+    return 'dark';
+  });
+
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
@@ -36,6 +45,15 @@ export function App() {
   const [dynamicArticles, setDynamicArticles] = useState<ArticleItem[]>([]);
   const [guestbookEntries, setGuestbookEntries] = useState<GuestbookEntry[]>([]);
   const [cloudConnected, setCloudConnected] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('gk_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const fetchDynamicContent = useCallback(async () => {
     try {
@@ -92,49 +110,74 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div style={{ position: 'relative', minHeight: '100vh' }}>
-        <SpaceCanvas3D />
+        {theme === 'dark' && <SpaceCanvas3D />}
 
         <Navbar
           name={profile.name}
-          monogram={profile.monogram}
+          theme={theme}
+          onToggleTheme={toggleTheme}
           onOpenPalette={() => setPaletteOpen(true)}
           onOpenRecruiterBrief={() => setBriefOpen(true)}
           onOpenTerminal={() => setTerminalOpen(true)}
         />
 
         <main style={{ position: 'relative', zIndex: 2 }}>
-          <Hero
-            speechSupported={speechSupported}
-            isSpeaking={isSpeaking}
-            onToggleVoiceIntro={toggleVoiceIntro}
-          />
+          <div className="band-hero">
+            <Hero
+              speechSupported={speechSupported}
+              isSpeaking={isSpeaking}
+              onToggleVoiceIntro={toggleVoiceIntro}
+            />
+          </div>
           <div className="section-divider" />
-          <About />
+          <div className="band-about">
+            <About />
+          </div>
           <div className="section-divider" />
-          <Skills />
+          <div className="band-skills">
+            <Skills />
+          </div>
           <div className="section-divider" />
-          <FeaturedProjects
-            selectedProject={selectedProject}
-            onSelectProject={setSelectedProject}
-            dynamicProjects={dynamicProjects}
-          />
+          <div className="band-orbit">
+            <TechOrbit3D theme={theme} />
+          </div>
           <div className="section-divider" />
-          <ExperienceTimeline />
+          <div className="band-projects">
+            <FeaturedProjects
+              selectedProject={selectedProject}
+              onSelectProject={setSelectedProject}
+              dynamicProjects={dynamicProjects}
+            />
+          </div>
           <div className="section-divider" />
-          <Journey />
-          <Education />
+          <div className="band-achievements">
+            <ExperienceTimeline />
+          </div>
           <div className="section-divider" />
-          <ArticlesSection dynamicArticles={dynamicArticles} />
+          <div className="band-journey">
+            <Journey />
+            <Education />
+          </div>
           <div className="section-divider" />
-          <GitHubPulse />
+          <div className="band-articles">
+            <ArticlesSection dynamicArticles={dynamicArticles} />
+          </div>
           <div className="section-divider" />
-          <CommunityWall
-            entries={guestbookEntries}
-            cloudConnected={cloudConnected}
-            onAddEntry={(entry) => setGuestbookEntries((prev) => [entry, ...prev])}
-          />
+          <div className="band-github">
+            <GitHubPulse />
+          </div>
           <div className="section-divider" />
-          <Contact />
+          <div className="band-community">
+            <CommunityWall
+              entries={guestbookEntries}
+              cloudConnected={cloudConnected}
+              onAddEntry={(entry) => setGuestbookEntries((prev) => [entry, ...prev])}
+            />
+          </div>
+          <div className="section-divider" />
+          <div className="band-contact">
+            <Contact />
+          </div>
         </main>
 
         <Footer onOpenAdmin={() => setAdminOpen(true)} />
